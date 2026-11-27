@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% from "_macros.html" import selo %}
+{% block titulo %}Post #{{ post.id }}{% endblock %}
+{% block conteudo %}
+<div class="cabeca-post">
+  <div>
+    <h1>#{{ post.id }} {{ (post.titulo or post.tema) | replace("*", "") }}</h1>
+    <p>{{ selo(post.status) }} {{ post.formato }} · {{ post.nicho }} · origem: {{ post.origem }}
+      {% if post.item %}· <a href="{{ post.item.link }}" target="_blank" rel="noopener">notícia original</a>{% endif %}
+      {% if post.agendado_para and post.status == "aprovado" %}· <b>agendado {{ post.agendado_para | local }}</b>{% endif %}
+      {% if post.ig_permalink %}· <a href="{{ post.ig_permalink }}" target="_blank" rel="noopener">ver no Instagram</a>{% elif post.ig_media_id %}· id {{ post.ig_media_id }}{% endif %}
+    </p>
+    {% if post.erro %}<div class="aviso ruim">{{ post.erro }}</div>{% endif %}
+  </div>
+</div>
+
+{% if post.status == "gerando" %}
+<section class="cartao gerando">
+  <div class="girando"></div>
+  <p>Gerando texto e mídia… esta página atualiza sozinha.</p>
+</section>
+<script>
+  setInterval(async () => {
+    const r = await fetch("/posts/{{ post.id }}/status");
+    const j = await r.json();
+    if (j.status !== "gerando") location.reload();
+  }, 3000);
+</script>
+{% else %}
+
+<div class="post-layout">
+  <section class="cartao previa">
+    <h2>Prévia</h2>
+    {% if post.formato == "reels" %}
+      {% for m in post.midias if m.tipo == "video" %}
+      <video src="/media/{{ m.chave }}" controls playsinline class="video"></video>
+      {% endfor %}
+    {% else %}
+      <div class="carrossel">
+        {% for m in post.midias if m.tipo == "imagem" %}<img src="/media/{{ m.chave }}" alt="slide {{ loop.index }}">{% endfor %}
+      </div>
+      {% if post.midias | length > 1 %}<p class="suave">{{ post.midias | length }} slides · arraste para o lado</p>{% endif %}
+    {% endif %}
+    {% if not post.midias %}<p class="suave">Sem mídia ainda.</p>{% endif %}
+
+    <details class="mt">
+      <summary>Fundo e música</summary>
+      <form method="post" action="/posts/{{ post.id }}/midia/fundo" enctype="multipart/form-data" class="form">
+        <label>{{ "Imagem da capa ou vídeo de fundo (gameplay seu)" if post.formato == "reels" else "Imagem de fundo da capa (print do seu jogo, por exemplo)" }}
+          <input type="file" name="arquivo" accept="image/*{{ ',video/*' if post.formato == 'reels' }}" required>
+        </label>
+        <button>Enviar e renderizar</button>
+      </form>
+      {% if post.fundo_imagem or post.fundo_video %}
+      <p class="suave">Fundo atual: {{ post.fundo_video or post.fundo_imagem }}</p>
+      <form method="post" action="/posts/{{ post.id }}/midia/remover-fundo"><button class="leve">Remover fundo</button></form>
+      {% endif %}
+      {% if post.formato == "reels" %}
+      <form method="post" action="/posts/{{ post.id }}/midia/musica" class="form mt">
+        <label>Música (arquivos em assets/musica)
+          <select name="musica">
+            <option value="">sem música{{ " (usa o áudio do vídeo de fundo)" if post.fundo_video }}</option>
+            {% for mu in musicas %}<option {{ 'selected' if mu == post.musica }}>{{ mu }}</option>{% endfor %}
+          </select>
+        </label>
+        <button>Aplicar</button>
+      </form>
+      {% endif %}
+    </details>
+  </section>
+
+  <section class="cartao">
+    {% if post.status in ["rascunho", "erro", "aprovado"] %}
+    <h2>Aprovar</h2>
+    <form method="post" action="/posts/{{ post.id }}/aprovar" class="form lado-a-lado">
+      <label>Quando publicar
+        <input type="datetime-local" name="quando" value="{{ sugestao }}">
+      </label>
+      <button class="primario">{{ "Reagendar" if post.status == "aprovado" else "Aprovar e agendar" }}</button>
+    </form>
+    <div class="acoes">
+      <form method="post" action="/posts/{{ post.id }}/publicar-agora" onsubmit="return confirm('Publicar agora?')"><button>Publicar agora</button></form>
+      <form method="post" action="/posts/{{ post.id }}/notificar"><button class="leve">Mandar prévia no WhatsApp</button></form>
+      {% if post.status == "aprovado" %}<form method="post" action="/posts/{{ post.id }}/rascunho"><button class="leve">Tirar da fila</button></form>{% endif %}
+      <form method="post" action="/posts/{{ post.id }}/descartar" onsubmit="return confirm('Descartar o post?')"><button class="perigo">Descartar</button></form>
+    </div>
+    {% elif post.status == "descartado" %}
+    <form method="post" action="/posts/{{ post.id }}/rascunho"><button>Recuperar como rascunho</button></form>
+    {% endif %}
+
+    <h2 class="mt">Legenda</h2>
+    <form method="post" action="/posts/{{ post.id }}/texto" class="form">
+      <textarea name="legenda" rows="9" maxlength="2000">{{ post.legenda }}</textarea>
+      <label>Hashtags
+        <input name="hashtags" value="{{ post.hashtags | join(' ') }}">
+      </label>
+      <p class="suave contador-legenda">Legenda final: {{ post.legenda_final | length }} / 2200 caracteres</p>
+      <div class="acoes">
+        <button>Salvar texto</button>
+        <button formaction="/posts/{{ post.id }}/nova-legenda" class="leve">Outra legenda com IA</button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<section class="cartao">
+  <h2>Slides <small class="suave">salvar re-renderiza as imagens · use *asteriscos* para destacar palavras no título</small></h2>
+  <form method="post" action="/posts/{{ post.id }}/slides" class="form slides">
+    {% for sl in post.slides %}
+    {% set i = loop.index0 %}
+    <fieldset>
+      <legend>{{ "Capa" if i == 0 else "Slide " ~ (i + 1) }}</legend>
+      <input name="titulo_{{ i }}" value="{{ sl.titulo }}" placeholder="título">
+      <textarea name="texto_{{ i }}" rows="3" placeholder="texto">{{ sl.texto }}</textarea>
+      {% if post.nicho == "dev" %}
+      <textarea name="codigo_{{ i }}" rows="{{ 4 if sl.codigo else 1 }}" class="mono" placeholder="código (opcional)">{{ sl.codigo }}</textarea>
+      <input name="linguagem_{{ i }}" value="{{ sl.linguagem }}" placeholder="linguagem (python, js…)">
+      {% else %}
+      <input type="hidden" name="codigo_{{ i }}" value=""><input type="hidden" name="linguagem_{{ i }}" value="">
+      {% endif %}
+      {% if post.slides | length > 1 %}<label class="check"><input type="checkbox" name="remover_{{ i }}"> remover</label>{% endif %}
+    </fieldset>
+    {% endfor %}
+    {% if post.formato != "imagem" %}
+    <fieldset class="novo">
+      <legend>Adicionar slide</legend>
+      <input name="novo_titulo" placeholder="título do novo slide">
+      <textarea name="novo_texto" rows="2" placeholder="texto"></textarea>
+    </fieldset>
+    {% endif %}
+    <div class="acoes">
+      <button class="primario">Salvar slides e renderizar</button>
+      <button formaction="/posts/{{ post.id }}/regerar" class="leve" onclick="return confirm('Gerar tudo de novo com a IA? Os textos atuais serão substituídos.')">Gerar tudo de novo</button>
+    </div>
+  </form>
+</section>
+
+{% if post.metricas %}
+<section class="cartao">
+  <h2>Métricas</h2>
+  <table>
+    <tr><th>coletado</th><th>alcance</th><th>views</th><th>curtidas</th><th>coment.</th><th>salvos</th><th>compart.</th><th>engaj.</th></tr>
+    {% for m in post.metricas | reverse %}
+    <tr><td>{{ m.coletado_em | local }}</td><td>{{ m.alcance }}</td><td>{{ m.views }}</td><td>{{ m.curtidas }}</td><td>{{ m.comentarios }}</td><td>{{ m.salvos }}</td><td>{{ m.compartilhamentos }}</td><td>{{ m.engajamento }}%</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+{% endif %}
+
+<section class="cartao">
+  <h2>Histórico</h2>
+  <ul class="eventos">
+    {% for e in eventos %}<li><small>{{ e.criado_em | local }}</small> <b>{{ e.tipo }}</b> {{ e.mensagem }}</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

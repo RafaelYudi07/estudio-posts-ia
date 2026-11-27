@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --w: {{ largura }}px;
+    --h: {{ altura }}px;
+    {% if tema == "dev" %}
+    --bg1: #0d1117; --bg2: #0f1f17; --acento: #3fb950; --acento2: #58a6ff; --texto: #e6edf3; --suave: #8b949e;
+    {% else %}
+    --bg1: #0b0614; --bg2: #24103f; --acento: #b26bff; --acento2: #22d3ee; --texto: #f4f0ff; --suave: #a59bbd;
+    {% endif %}
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: var(--w); height: var(--h); }
+  body {
+    font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+    color: var(--texto);
+    {% if transparente %}
+    background: transparent;
+    {% else %}
+    background:
+      radial-gradient(circle at 85% 10%, color-mix(in srgb, var(--acento) 28%, transparent) 0, transparent 45%),
+      radial-gradient(circle at 10% 95%, color-mix(in srgb, var(--acento2) 18%, transparent) 0, transparent 40%),
+      linear-gradient(160deg, var(--bg1), var(--bg2));
+    {% endif %}
+    position: relative;
+    overflow: hidden;
+  }
+  {% if fundo %}
+  .fundo {
+    position: absolute; inset: 0;
+    background: url("{{ fundo }}") center / cover no-repeat;
+  }
+  .fundo::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,.55) 45%, rgba(0,0,0,.92) 100%);
+  }
+  {% endif %}
+  {% if not transparente and not fundo %}
+  .grade {
+    position: absolute; inset: 0; opacity: .07;
+    background-image: linear-gradient(var(--texto) 1px, transparent 1px), linear-gradient(90deg, var(--texto) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  {% endif %}
+  .quadro {
+    position: absolute; inset: 0;
+    padding: {{ margem }}px;
+    display: flex; flex-direction: column;
+  }
+  .topo, .rodape {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: "JetBrains Mono", "Menlo", monospace; font-size: 28px; color: var(--suave);
+  }
+  .topo .handle { color: var(--texto); font-weight: 700; }
+  .contador { background: rgba(255,255,255,.08); padding: 8px 18px; border-radius: 999px; }
+  .meio { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 36px; }
+  .meio.embaixo { justify-content: flex-end; padding-bottom: 40px; }
+  .tag {
+    align-self: flex-start;
+    font-family: "JetBrains Mono", monospace; font-size: 26px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--bg1); background: var(--acento);
+    padding: 8px 18px; border-radius: 8px;
+  }
+  h1 { font-size: {{ tamanho_titulo }}px; line-height: 1.05; font-weight: 800; letter-spacing: -1.5px; }
+  h1 .marca { color: var(--acento); }
+  .texto { font-size: {{ tamanho_texto }}px; line-height: 1.35; color: var(--texto); opacity: .92; white-space: pre-line; }
+  {% if transparente %}
+  .caixa { background: rgba(5,5,10,.72); border-radius: 28px; padding: 44px; backdrop-filter: blur(6px); }
+  {% endif %}
+  .codigo {
+    background: #0a0c10; border: 2px solid rgba(255,255,255,.08); border-radius: 20px;
+    padding: 34px 36px 30px; font-size: {{ tamanho_codigo }}px; line-height: 1.45;
+    box-shadow: 0 30px 60px rgba(0,0,0,.45);
+  }
+  .codigo .barra { display: flex; gap: 12px; margin-bottom: 22px; }
+  .codigo .barra i { width: 18px; height: 18px; border-radius: 50%; background: #ff5f56; }
+  .codigo .barra i:nth-child(2) { background: #ffbd2e; }
+  .codigo .barra i:nth-child(3) { background: #27c93f; }
+  .codigo pre { font-family: "JetBrains Mono", "Menlo", monospace; white-space: pre-wrap; word-break: break-word; }
+  .seta { color: var(--acento); font-weight: 700; }
+  .cta { text-align: center; align-items: center; }
+  .cta .tag { align-self: center; }
+  .cta .grande { font-size: 84px; font-weight: 800; color: var(--acento); }
+  .acoes { display: flex; gap: 28px; justify-content: center; font-size: 34px; color: var(--suave); }
+  .acoes span { border: 2px solid rgba(255,255,255,.18); border-radius: 999px; padding: 14px 28px; }
+</style>
+</head>
+<body>
+  {% if fundo %}<div class="fundo"></div>{% elif not transparente %}<div class="grade"></div>{% endif %}
+  <div class="quadro">
+    <div class="topo">
+      <span class="handle">{{ handle }}</span>
+      {% if total > 1 %}<span class="contador">{{ indice }}/{{ total }}</span>{% endif %}
+    </div>
+
+    {% if tipo == "cta" %}
+    <div class="meio cta">
+      <span class="tag">{{ "dev" if tema == "dev" else "games" }}</span>
+      <h1>Curtiu?<br>Salva pra não perder.</h1>
+      <div class="grande">{{ handle }}</div>
+      <div class="acoes"><span>♥ curte</span><span>↗ manda pro amigo</span><span>+ segue</span></div>
+    </div>
+    {% else %}
+    <div class="meio {{ 'embaixo' if fundo and tipo == 'capa' else '' }}">
+      <div class="{{ 'caixa' if transparente else '' }}" style="display:flex;flex-direction:column;gap:36px">
+        {% if tipo == "capa" %}<span class="tag">{{ rotulo }}</span>{% endif %}
+        <h1>{{ titulo_html | safe }}</h1>
+        {% if texto %}<div class="texto">{{ texto }}</div>{% endif %}
+        {% if codigo_html %}
+        <div class="codigo"><div class="barra"><i></i><i></i><i></i></div>{{ codigo_html | safe }}</div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="rodape">
+      <span>{{ credito }}</span>
+      {% if tipo == "capa" and total > 1 and not video %}<span class="seta">arrasta →</span>{% endif %}
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import miniatura %}
+{% block titulo %}Métricas{% endblock %}
+{% block conteudo %}
+<div class="cabeca-post">
+  <h1>Métricas</h1>
+  <form method="post" action="/acoes/metricas"><button class="primario">Atualizar agora</button></form>
+</div>
+
+{% if not ranking %}
+<section class="cartao">
+  <p class="suave">Ainda não há métricas. Elas aparecem depois que os posts forem publicados de verdade (na simulação não há números).
+  O job diário do n8n chama <code>/jobs/metricas</code>.</p>
+  <p class="suave">{{ posts | length }} post(s) publicado(s), {{ total_metricas }} leitura(s) de métricas.</p>
+</section>
+{% else %}
+<div class="duas">
+  {% for titulo, grupo in [("Por formato", por_formato), ("Por nicho", por_nicho)] %}
+  <section class="cartao">
+    <h2>{{ titulo }} <small class="suave">média por post</small></h2>
+    <table>
+      <tr><th></th><th>posts</th><th>alcance</th><th>engajamento</th><th>salvos</th></tr>
+      {% for g in grupo %}
+      <tr><td><b>{{ g.nome }}</b></td><td>{{ g.posts }}</td><td>{{ g.alcance }}</td><td>{{ g.engajamento }}%</td><td>{{ g.salvos }}</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+  {% endfor %}
+</div>
+
+<section class="cartao">
+  <h2>Ranking por alcance</h2>
+  <table>
+    <tr><th></th><th>post</th><th>formato</th><th>alcance</th><th>views</th><th>curtidas</th><th>salvos</th><th>compart.</th><th>engaj.</th></tr>
+    {% for p in ranking %}{% set m = p.ultima_metrica %}
+    <tr>
+      <td>{{ miniatura(p) }}</td>
+      <td><a href="/posts/{{ p.id }}">#{{ p.id }} {{ p.titulo | replace("*", "") }}</a><br><small class="suave">{{ p.publicado_em | local }}</small></td>
+      <td>{{ p.formato }}</td><td><b>{{ m.alcance }}</b></td><td>{{ m.views }}</td><td>{{ m.curtidas }}</td><td>{{ m.salvos }}</td><td>{{ m.compartilhamentos }}</td><td>{{ m.engajamento }}%</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+{% endblock %}

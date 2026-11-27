@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+.DS_Store
+*.db
+.venv/
+.pytest_cache/
+data/
+assets/musica/*.mp3

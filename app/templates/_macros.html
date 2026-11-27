@@ -1,0 +1,15 @@
+{% macro selo(status) -%}
+<span class="selo selo-{{ status }}">{{ status }}</span>
+{%- endmacro %}
+
+{% macro miniatura(post) -%}
+{% set m = (post.midias | selectattr("tipo", "in", ["imagem", "capa"]) | first) if post.midias else none %}
+<a class="mini" href="/posts/{{ post.id }}">
+  {% if m %}<img src="/media/{{ m.chave }}" alt="" loading="lazy">{% else %}<span class="vazio">{{ post.formato }}</span>{% endif %}
+</a>
+{%- endmacro %}
+
+{% macro integracao(nome, estado) -%}
+{% set ok, texto = estado %}
+<li class="integ"><span class="ponto {{ 'verde' if ok else 'cinza' if ok is none else 'vermelho' }}"></span><b>{{ nome }}</b> {{ texto }}</li>
+{%- endmacro %}

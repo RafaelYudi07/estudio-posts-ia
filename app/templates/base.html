@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Painel{% endblock %} · {{ s.nome_conta }}</title>
+  <link rel="stylesheet" href="/static/painel.css">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="/"><span class="logo">▶</span> {{ s.nome_conta }} <small>{{ s.handle }}</small></a>
+    <nav>
+      {% set atual = request.url.path %}
+      <a href="/" class="{{ 'ativo' if atual == '/' }}">Início</a>
+      <a href="/posts" class="{{ 'ativo' if atual.startswith('/posts') }}">Posts</a>
+      <a href="/pauta" class="{{ 'ativo' if atual.startswith('/pauta') }}">Pauta</a>
+      <a href="/ideias" class="{{ 'ativo' if atual.startswith('/ideias') }}">Ideias</a>
+      <a href="/metricas" class="{{ 'ativo' if atual.startswith('/metricas') }}">Métricas</a>
+      <a href="/fontes" class="{{ 'ativo' if atual.startswith('/fontes') }}">Fontes</a>
+      <a href="/ajustes" class="{{ 'ativo' if atual.startswith('/ajustes') }}">Ajustes</a>
+    </nav>
+    <a class="botao primario" href="/posts/novo">+ Novo post</a>
+  </header>
+  <main>
+    {% if msg %}<div class="aviso ok">{{ msg }}</div>{% endif %}
+    {% if erro %}<div class="aviso ruim">{{ erro }}</div>{% endif %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</body>
+</html>

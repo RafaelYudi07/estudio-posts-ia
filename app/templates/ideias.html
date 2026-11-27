@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titulo %}Ideias{% endblock %}
+{% block conteudo %}
+<section class="cartao">
+  <h1>Ideias</h1>
+  <form method="post" action="/ideias" class="form lado-a-lado">
+    <label class="cresce">Nova ideia<input name="texto" required placeholder="Ex.: 3 erros de iniciante em Python · Melhores mapas de CS2 para treinar mira"></label>
+    <label>Nicho<select name="nicho">{% for n in nichos %}<option>{{ n }}</option>{% endfor %}</select></label>
+    <button class="primario">Guardar</button>
+  </form>
+  <p class="suave">Pelo WhatsApp: <code>/ideia games texto</code></p>
+</section>
+<section class="cartao">
+  {% if ideias %}
+  <table>
+    {% for i in ideias %}
+    <tr class="{{ 'usado' if i.usada }}">
+      <td><span class="selo">{{ i.nicho }}</span></td>
+      <td>{{ i.texto }}</td>
+      <td><small>{{ i.criado_em | local }}</small></td>
+      <td class="acoes-linha">
+        {% if not i.usada %}
+        <form method="post" action="/ideias/{{ i.id }}/post">
+          <select name="formato">{% for f in formatos %}<option>{{ f }}</option>{% endfor %}</select>
+          <button>Virar post</button>
+        </form>
+        {% else %}<small class="suave">usada</small>{% endif %}
+        <form method="post" action="/ideias/{{ i.id }}/apagar"><button class="leve">apagar</button></form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="suave">Nenhuma ideia guardada.</p>{% endif %}
+</section>
+{% endblock %}

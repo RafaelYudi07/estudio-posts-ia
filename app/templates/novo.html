@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}Novo post{% endblock %}
+{% block conteudo %}
+<section class="cartao estreito">
+  <h1>Novo post</h1>
+  <form method="post" action="/posts/novo" class="form">
+    <label>Sobre o que é o post?
+      <textarea name="tema" rows="4" required placeholder="Ex.: 5 atalhos do VS Code que economizam tempo · O que mudou no último patch do CS2 · Minha formação favorita no FC 26">{{ tema }}</textarea>
+    </label>
+    <div class="lado">
+      <label>Nicho
+        <select name="nicho">{% for n in nichos %}<option value="{{ n }}" {{ 'selected' if n == nicho }}>{{ n }}</option>{% endfor %}</select>
+      </label>
+      <label>Formato
+        <select name="formato">
+          {% for f in formatos %}<option value="{{ f }}">{{ f }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <p class="suave">A IA escreve os slides e a legenda, o render monta as imagens (ou o vídeo) e você revisa antes de aprovar. Leva de 30 s a 2 min.</p>
+    <button class="primario">Gerar rascunho</button>
+  </form>
+</section>
+{% endblock %}

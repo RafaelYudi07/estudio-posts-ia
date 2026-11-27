@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import integracao %}
+{% block titulo %}Ajustes{% endblock %}
+{% block conteudo %}
+<div class="duas">
+  <section class="cartao">
+    <h2>Instagram</h2>
+    {% if simulado %}
+    <p><span class="selo selo-aprovado">simulação</span> Sem token no <code>.env</code>: o sistema faz tudo, menos a publicação de verdade.
+      Quando criar a conta, siga o passo a passo do README e preencha <code>IG_ACCESS_TOKEN</code> e <code>IG_USER_ID</code>.</p>
+    {% else %}
+    <p>Limite da API em 24h: <b>{{ limite.quota_usage if limite.quota_usage is defined else "?" }}</b> de {{ (limite.config or {}).quota_total if limite.config is defined else "?" }} {% if limite.erro %}<span class="ruim">{{ limite.erro }}</span>{% endif %}</p>
+    <p>Token renovado em: {{ renovado_em or "nunca (usando o do .env)" }}</p>
+    <form method="post" action="/acoes/renovar-token"><button>Renovar token agora</button></form>
+    {% endif %}
+    <h2 class="mt">Integrações</h2>
+    <ul class="simples">
+      {{ integracao("IA", integracoes.ia) }}
+      {{ integracao("Instagram", integracoes.instagram) }}
+      {{ integracao("WhatsApp", integracoes.whatsapp) }}
+      {{ integracao("Mídia", integracoes.storage) }}
+    </ul>
+  </section>
+
+  <section class="cartao">
+    <h2>Rotina</h2>
+    <form method="post" action="/ajustes" class="form">
+      <label>Horários de publicação (fuso {{ s.fuso }})
+        <input name="horarios" value="{{ valores.horarios }}" placeholder="12:00,19:00">
+      </label>
+      <div class="lado">
+        <label>Rascunhos automáticos por coleta<input name="rascunhos_por_coleta" type="number" min="0" max="10" value="{{ valores.rascunhos_por_coleta }}"></label>
+        <label>Pontuação mínima da notícia<input name="score_minimo" type="number" step="0.5" min="0" value="{{ valores.score_minimo }}"></label>
+      </div>
+      <label>Palavras-chave da pauta (termo:peso, uma por linha)
+        <textarea name="palavras_chave" rows="8" class="mono">{{ valores.palavras_chave }}</textarea>
+      </label>
+      <button class="primario">Salvar</button>
+    </form>
+  </section>
+</div>
+
+<section class="cartao">
+  <h2>Voz da conta <small class="suave">instruções que a IA segue em todo post</small></h2>
+  <form method="post" action="/ajustes" class="form">
+    <textarea name="voz" rows="16">{{ valores.voz }}</textarea>
+    <button class="primario">Salvar voz</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titulo %}Pauta{% endblock %}
+{% block conteudo %}
+<div class="cabeca-post">
+  <h1>Pauta <small class="suave">notícias coletadas, ordenadas por pontuação</small></h1>
+  <div class="acoes">
+    <a class="botao leve" href="/pauta{{ '' if usados else '?usados=1' }}">{{ "esconder usadas" if usados else "mostrar usadas" }}</a>
+    <form method="post" action="/acoes/coletar"><button class="primario">Coletar agora</button></form>
+  </div>
+</div>
+{% if itens %}
+<table class="pauta">
+  <tr><th>pontos</th><th>notícia</th><th>fonte</th><th>quando</th><th></th></tr>
+  {% for i in itens %}
+  <tr class="{{ 'usado' if i.usado }}">
+    <td><span class="score">{{ i.score }}</span></td>
+    <td><a href="{{ i.link }}" target="_blank" rel="noopener">{{ i.titulo }}</a><br><small class="suave">{{ i.resumo[:160] }}</small></td>
+    <td><small>{{ i.fonte.nome }}</small></td>
+    <td><small>{{ i.publicado_em | local }}</small></td>
+    <td class="acoes-linha">
+      {% if not i.usado %}
+      <form method="post" action="/pauta/{{ i.id }}/post">
+        <select name="formato">{% for f in formatos %}<option>{{ f }}</option>{% endfor %}</select>
+        <button>Virar post</button>
+      </form>
+      <form method="post" action="/pauta/{{ i.id }}/ignorar"><button class="leve">ignorar</button></form>
+      {% else %}<small class="suave">usada</small>{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="suave">Nada na pauta. Clique em “Coletar agora”.</p>
+{% endif %}
+{% endblock %}

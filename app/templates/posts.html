@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import selo, miniatura %}
+{% block titulo %}Posts{% endblock %}
+{% block conteudo %}
+<div class="filtros">
+  <a href="/posts" class="{{ 'ativo' if not filtro }}">todos</a>
+  {% for st in Status.TODOS %}<a href="/posts?status={{ st }}" class="{{ 'ativo' if filtro == st }}">{{ st }}</a>{% endfor %}
+</div>
+{% if posts %}
+<div class="grade-posts">
+  {% for p in posts %}
+  <article class="card-post">
+    {{ miniatura(p) }}
+    <div class="info">
+      <a href="/posts/{{ p.id }}"><b>#{{ p.id }}</b> {{ (p.titulo or p.tema) | replace("*", "") }}</a>
+      <small>{{ selo(p.status) }} {{ p.formato }} · {{ p.nicho }}</small>
+      <small class="suave">
+        {% if p.status == "publicado" %}publicado {{ p.publicado_em | local }}
+        {% elif p.agendado_para %}agendado {{ p.agendado_para | local }}
+        {% else %}criado {{ p.criado_em | local }}{% endif %}
+      </small>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<p class="suave">Nenhum post aqui. <a href="/posts/novo">Criar um</a>.</p>
+{% endif %}
+{% endblock %}

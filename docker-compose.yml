@@ -1,0 +1,38 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8090:8000"   # painel e API, só acessível deste Mac
+    env_file: .env
+    environment:
+      - DATABASE_URL=postgresql+psycopg://insta:${DB_SENHA:-insta}@db:5432/insta
+      - MEDIA_DIR=/app/data/media
+      - MUSICA_DIR=/app/assets/musica
+    volumes:
+      - media:/app/data/media
+      - ./assets/musica:/app/assets/musica:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # Ollama e Evolution rodam fora deste compose
+    shm_size: "1gb"   # o Chromium precisa de memória compartilhada
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=insta
+      - POSTGRES_PASSWORD=${DB_SENHA:-insta}
+      - POSTGRES_DB=insta
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U insta"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  media:
+  pg_data:

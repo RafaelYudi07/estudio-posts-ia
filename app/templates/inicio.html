@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_macros.html" import selo, miniatura, integracao %}
+{% block titulo %}Início{% endblock %}
+{% block conteudo %}
+<section class="numeros">
+  {% for st in ["rascunho", "aprovado", "publicado", "erro"] %}
+  <a class="numero" href="/posts?status={{ st }}"><b>{{ contagem.get(st, 0) }}</b><span>{{ st }}</span></a>
+  {% endfor %}
+</section>
+
+<div class="duas">
+  <section class="cartao">
+    <h2>Próximos agendados</h2>
+    {% if agendados %}
+    <ul class="linhas">
+      {% for p in agendados %}
+      <li>{{ miniatura(p) }}<div><a href="/posts/{{ p.id }}">#{{ p.id }} {{ (p.titulo or p.tema) | replace("*", "") }}</a><small>{{ p.agendado_para | local }} · {{ p.formato }}</small></div></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="suave">Nada agendado. Aprove um rascunho para entrar na fila.</p>{% endif %}
+  </section>
+
+  <section class="cartao">
+    <h2>Esperando você</h2>
+    {% if rascunhos %}
+    <ul class="linhas">
+      {% for p in rascunhos %}
+      <li>{{ miniatura(p) }}<div><a href="/posts/{{ p.id }}">#{{ p.id }} {{ (p.titulo or p.tema) | replace("*", "") }}</a><small>{{ selo(p.status) }} {{ p.formato }} · {{ p.nicho }}</small></div></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="suave">Nenhum rascunho pendente.</p>{% endif %}
+  </section>
+</div>
+
+<div class="duas">
+  <section class="cartao">
+    <h2>Melhores pautas <a class="link-p" href="/pauta">ver todas</a></h2>
+    {% if pauta %}
+    <ul class="simples">
+      {% for i in pauta %}<li><span class="score">{{ i.score }}</span> {{ i.titulo }} <small class="suave">{{ i.fonte.nome }}</small></li>{% endfor %}
+    </ul>
+    {% else %}<p class="suave">Sem pauta ainda. Rode a coleta.</p>{% endif %}
+    <div class="acoes">
+      <form method="post" action="/acoes/coletar"><button>Coletar agora</button></form>
+      <form method="post" action="/acoes/publicar"><button>Publicar vencidos</button></form>
+    </div>
+  </section>
+
+  <section class="cartao">
+    <h2>Integrações</h2>
+    <ul class="simples">
+      {{ integracao("IA", integracoes.ia) }}
+      {{ integracao("Instagram", integracoes.instagram) }}
+      {{ integracao("WhatsApp", integracoes.whatsapp) }}
+      {{ integracao("Mídia", integracoes.storage) }}
+    </ul>
+    <h2 class="mt">Atividade</h2>
+    <ul class="eventos">
+      {% for e in eventos %}<li><small>{{ e.criado_em | local }}</small> {% if e.post_id %}<a href="/posts/{{ e.post_id }}">#{{ e.post_id }}</a>{% endif %} <b>{{ e.tipo }}</b> {{ e.mensagem[:90] }}</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

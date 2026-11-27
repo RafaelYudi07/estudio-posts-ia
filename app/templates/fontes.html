@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Fontes{% endblock %}
+{% block conteudo %}
+<section class="cartao">
+  <h1>Fontes de pauta</h1>
+  <table>
+    <tr><th>nome</th><th>tipo</th><th>endereço</th><th>nicho</th><th>estado</th><th></th></tr>
+    {% for f in fontes %}
+    <tr class="{{ '' if f.ativo else 'usado' }}">
+      <td>{{ f.nome }}</td><td>{{ f.tipo }}</td><td><small>{{ f.alvo }}</small></td><td>{{ f.nicho }}</td>
+      <td>{% if f.ultimo_erro %}<span class="selo selo-erro" title="{{ f.ultimo_erro }}">erro</span>{% elif f.ativo %}<span class="selo selo-publicado">ativa</span>{% else %}pausada{% endif %}</td>
+      <td class="acoes-linha">
+        <form method="post" action="/fontes/{{ f.id }}/alternar"><button class="leve">{{ "pausar" if f.ativo else "ativar" }}</button></form>
+        <form method="post" action="/fontes/{{ f.id }}/apagar" onsubmit="return confirm('Apagar a fonte e as notícias dela?')"><button class="perigo">apagar</button></form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+<section class="cartao estreito">
+  <h2>Adicionar fonte</h2>
+  <form method="post" action="/fontes" class="form">
+    <label>Nome<input name="nome" required placeholder="Ex.: Steam: GTA V"></label>
+    <div class="lado">
+      <label>Tipo<select name="tipo"><option value="rss">RSS</option><option value="steam">Steam News</option></select></label>
+      <label>Nicho<select name="nicho">{% for n in nichos %}<option {{ 'selected' if n == 'games' }}>{{ n }}</option>{% endfor %}</select></label>
+    </div>
+    <label>URL do feed ou número do app na Steam<input name="alvo" required placeholder="https://site.com/feed  ou  730"></label>
+    <p class="suave">O número do app aparece na URL da loja: store.steampowered.com/app/<b>730</b>/</p>
+    <button class="primario">Adicionar</button>
+  </form>
+</section>
+{% endblock %}
