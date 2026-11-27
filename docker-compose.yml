@@ -1,3 +1,5 @@
+name: estudio-posts-ia
+
 services:
   app:
     build: .

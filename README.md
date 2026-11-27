@@ -1,4 +1,4 @@
-# Insta Autopost: posts de dev e games no piloto automático (com aprovação humana)
+# Estúdio de Posts IA: posts de dev e games no piloto automático (com aprovação humana)
 
 Sistema que monta e publica posts no Instagram sobre programação e games (EA FC, CS2, GTA VI…).
 Ele **coleta notícias**, uma **IA local escreve** o roteiro e a legenda, um **render próprio desenha**

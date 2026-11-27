@@ -48,7 +48,7 @@ async def ciclo(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Insta Autopost", lifespan=ciclo)
+app = FastAPI(title="Estúdio de Posts IA", lifespan=ciclo)
 app.mount("/static", StaticFiles(directory=PASTA / "static"), name="static")
 get_settings().media_dir.mkdir(parents=True, exist_ok=True)
 app.mount("/media", StaticFiles(directory=get_settings().media_dir), name="media")
