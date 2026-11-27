@@ -401,6 +401,8 @@ def renovar_token(db: Session, ig: Instagram | None = None) -> dict:
     ig = ig or cliente_padrao(db)
     if ig.simulado:
         return {"renovado": False, "motivo": "sem token (simulação)"}
+    if ig.fluxo == "facebook":
+        return {"renovado": False, "motivo": "token de usuário do sistema não expira"}
     token, expira = ig.renovar_token()
     ajustes.definir(db, "ig_access_token", token)
     ajustes.definir(db, "ig_token_renovado_em", agora().isoformat(timespec="seconds"))

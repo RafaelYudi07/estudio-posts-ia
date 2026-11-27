@@ -28,7 +28,16 @@ class Settings(BaseSettings):
     ig_access_token: str = ""
     ig_user_id: str = ""
     ig_api_version: str = "v23.0"
-    ig_base_url: str = "https://graph.instagram.com"
+    # "instagram" = API com login do Instagram (graph.instagram.com, token de 60 dias)
+    # "facebook"  = login unificado / portfólio empresarial (graph.facebook.com, token de usuário do sistema que não expira)
+    ig_fluxo: str = "instagram"
+    ig_base_url: str = ""
+
+    @property
+    def ig_base(self) -> str:
+        if self.ig_base_url:
+            return self.ig_base_url.rstrip("/")
+        return "https://graph.facebook.com" if self.ig_fluxo == "facebook" else "https://graph.instagram.com"
 
     # IA
     ollama_url: str = "http://host.docker.internal:11434"

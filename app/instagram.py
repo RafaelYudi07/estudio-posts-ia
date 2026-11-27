@@ -49,7 +49,9 @@ class Instagram:
         self.token = token
         self.user_id = user_id
         self.simulado = not (token and user_id)
-        self.base = f"{s.ig_base_url.rstrip('/')}/{s.ig_api_version}"
+        self.fluxo = s.ig_fluxo
+        self.raiz = s.ig_base
+        self.base = f"{self.raiz}/{s.ig_api_version}"
         self.cliente = cliente or httpx.Client(timeout=60)
         self.espera_status = espera_status
         self.max_espera = max_espera
@@ -76,7 +78,8 @@ class Instagram:
     def perfil(self) -> dict:
         if self.simulado:
             return {"username": "simulacao", "user_id": "0", "simulado": True}
-        return self._req("GET", "me", fields="user_id,username,account_type,followers_count,media_count")
+        # no login unificado, /me é o usuário do sistema; por isso consulta a conta pelo ID
+        return self._req("GET", self.user_id, fields="id,username,followers_count,media_count")
 
     def limite_publicacao(self) -> dict:
         if self.simulado:
@@ -86,12 +89,9 @@ class Instagram:
 
     def renovar_token(self) -> tuple[str, int]:
         """Troca o token de longa duração por outro válido por mais ~60 dias."""
-        if self.simulado:
-            return self.token, 0
-        s = get_settings()
-        dados = self._req(
-            "GET", f"{s.ig_base_url.rstrip('/')}/refresh_access_token", grant_type="ig_refresh_token"
-        )
+        if self.simulado or self.fluxo == "facebook":
+            return self.token, 0  # token de usuário do sistema não expira
+        dados = self._req("GET", f"{self.raiz}/refresh_access_token", grant_type="ig_refresh_token")
         return dados["access_token"], int(dados.get("expires_in", 0))
 
     # ---------- publicação ----------

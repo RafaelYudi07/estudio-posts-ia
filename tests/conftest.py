@@ -13,6 +13,8 @@ os.environ.update(
         "BASE_URL": "http://localhost:8090",
         "IG_ACCESS_TOKEN": "",
         "IG_USER_ID": "",
+        "IG_FLUXO": "instagram",
+        "IG_BASE_URL": "",
         "EVOLUTION_URL": "",
         "EVOLUTION_API_KEY": "",
         "EVOLUTION_INSTANCE": "",

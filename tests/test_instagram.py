@@ -81,3 +81,21 @@ def test_metricas_com_fallback_por_metrica():
     respx.get(f"{BASE}/M1/insights").mock(side_effect=responder)
     m = ig().metricas("M1")
     assert m == {"alcance": 10, "curtidas": 10, "comentarios": 10, "salvos": 10, "compartilhamentos": 10}
+
+
+@respx.mock
+def test_fluxo_facebook_usa_graph_facebook_e_nao_renova(monkeypatch):
+    from app.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "ig_fluxo", "facebook")
+    cli = Instagram("SUAT", "17841", cliente=httpx.Client(), espera_status=0)
+    assert cli.base == "https://graph.facebook.com/v23.0"
+    rota = respx.get("https://graph.facebook.com/v23.0/17841").mock(
+        return_value=httpx.Response(200, json={"id": "17841", "username": "dev_yudi.gg"})
+    )
+    assert cli.perfil()["username"] == "dev_yudi.gg" and rota.called
+    assert cli.renovar_token() == ("SUAT", 0)
+
+
+def test_fluxo_instagram_continua_padrao():
+    assert Instagram("T", "1").base == "https://graph.instagram.com/v23.0"
