@@ -156,3 +156,11 @@ def test_metricas_gravadas(db, ia_falsa, render_falso):
     r = fluxo.coletar_metricas(db, IGMetricas())
     db.refresh(post)
     assert r["atualizados"] == 1 and post.ultima_metrica.engajamento == 20.0
+
+
+def test_url_publica_usa_base_url_atual(monkeypatch):
+    from app.config import get_settings
+
+    m = {"tipo": "imagem", "chave": "posts/1/a.jpg", "url": "http://localhost:8090/media/posts/1/a.jpg"}
+    monkeypatch.setattr(get_settings(), "base_url", "https://novo.trycloudflare.com/")
+    assert storage.url_publica(m) == "https://novo.trycloudflare.com/media/posts/1/a.jpg"

@@ -21,6 +21,16 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # Túnel temporário (sem conta): docker compose --profile tunel up -d tunel
+  # O endereço https://xxxx.trycloudflare.com aparece em: docker compose logs tunel
+  tunel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://app:8000
+    profiles: ["tunel"]
+    depends_on:
+      - app
+    restart: unless-stopped
+
   db:
     image: postgres:16-alpine
     environment:

@@ -270,13 +270,13 @@ def publicar(db: Session, post: Post, ig: Instagram) -> Post:
         if len(legenda) > 2200:
             raise InstagramErro(f"legenda com {len(legenda)} caracteres (limite 2200)")
         if post.formato == "reels":
-            url_video = next(m["url"] for m in post.midias if m["tipo"] == "video")
-            url_capa = next((m["url"] for m in post.midias if m["tipo"] == "capa"), None)
+            url_video = next(storage.url_publica(m) for m in post.midias if m["tipo"] == "video")
+            url_capa = next((storage.url_publica(m) for m in post.midias if m["tipo"] == "capa"), None)
             res = ig.publicar_reels(url_video, legenda, url_capa)
         elif post.formato == "imagem" or len(post.midias) == 1:
-            res = ig.publicar_imagem(post.midias[0]["url"], legenda)
+            res = ig.publicar_imagem(storage.url_publica(post.midias[0]), legenda)
         else:
-            res = ig.publicar_carrossel([m["url"] for m in post.midias if m["tipo"] == "imagem"], legenda)
+            res = ig.publicar_carrossel([storage.url_publica(m) for m in post.midias if m["tipo"] == "imagem"], legenda)
     except (InstagramErro, StopIteration, KeyError, IndexError) as exc:
         post.tentativas += 1
         # até 3 tentativas, 15 min de intervalo; depois fica em erro esperando você

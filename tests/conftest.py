@@ -14,6 +14,7 @@ os.environ.update(
         "IG_ACCESS_TOKEN": "",
         "IG_USER_ID": "",
         "IG_FLUXO": "instagram",
+        "FUSO": "America/Sao_Paulo",
         "IG_BASE_URL": "",
         "EVOLUTION_URL": "",
         "EVOLUTION_API_KEY": "",

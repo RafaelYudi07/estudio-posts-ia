@@ -14,6 +14,17 @@ def url_local(chave: str) -> str:
     return f"/media/{chave}"
 
 
+def url_publica(midia: dict) -> str:
+    """URL que vai para o Instagram, montada na hora de publicar.
+
+    No modo local, usa o BASE_URL atual (o endereço do túnel muda a cada reinício).
+    """
+    s = get_settings()
+    if s.storage == "s3" or not midia.get("chave"):
+        return midia["url"]
+    return f"{s.base_url.rstrip('/')}{url_local(midia['chave'])}"
+
+
 def salvar(chave: str, dados: bytes) -> str:
     """Grava os bytes e devolve a URL pública (a que vai para o Instagram)."""
     s = get_settings()
